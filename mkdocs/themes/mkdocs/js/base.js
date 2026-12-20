@@ -9,6 +9,8 @@ function getSearchTerm() {
     }
 }
 
+var desktopSidebar = window.matchMedia('(min-width: 768px)');
+
 function applyTopPadding() {
     // Update various absolute positions to match where the main container
     // starts. This is necessary for handling multi-line nav headers, since
@@ -18,7 +20,21 @@ function applyTopPadding() {
 
     document.documentElement.style.scrollPaddingTop = offset + 'px';
     document.querySelectorAll('.bs-sidebar.affix').forEach(function(sidebar) {
-        sidebar.style.top = offset + 'px';
+        sidebar.style.setProperty('--mkdocs-sidebar-offset', offset + 'px');
+
+        var toc = sidebar.querySelector(':scope > .navbar-collapse.card');
+        if (!toc) return;
+
+        toc.classList.toggle('mkdocs-toc-scroll', desktopSidebar.matches);
+        if (!desktopSidebar.matches) return;
+
+        // In very short windows, leave the TOC in the document scroll rather
+        // than clipping its first link inside a nearly empty scroll area.
+        var firstLink = toc.querySelector('a');
+        var visibleBottom = toc.getBoundingClientRect().top + toc.clientTop + toc.clientHeight;
+        if (firstLink && firstLink.getBoundingClientRect().bottom + toc.scrollTop > visibleBottom) {
+            toc.classList.remove('mkdocs-toc-scroll');
+        }
     });
 }
 
@@ -153,8 +169,17 @@ document.addEventListener("DOMContentLoaded", function () {
             });
         });
     });
+});
 
+document.addEventListener('DOMContentLoaded', function() {
     applyTopPadding();
+
+    var navbar = document.querySelector('.navbar.fixed-top');
+    if (navbar && typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(function() {
+            if (desktopSidebar.matches) applyTopPadding();
+        }).observe(navbar, { box: 'border-box' });
+    }
 });
 
 window.addEventListener('resize', applyTopPadding);

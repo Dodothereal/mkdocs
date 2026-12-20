@@ -131,13 +131,16 @@ footer {
     position: sticky;
     /* The nav header is 3.5rem high, plus 20px for the margin-top of the
        main container. */
-    top: calc(3.5rem + 20px);
+    --mkdocs-sidebar-offset: calc(3.5rem + 20px);
+    top: var(--mkdocs-sidebar-offset);
 }
 
-.bs-sidebar.card {
-    padding: 0;
-    max-height: 90%;
-    overflow-y: auto;
+@media (min-width: 768px) {
+    .bs-sidebar > .navbar-collapse.card.mkdocs-toc-scroll {
+        /* Leave a margin below the table of contents when it fills the viewport. */
+        max-height: max(0px, calc(100vh - var(--mkdocs-sidebar-offset) - 20px));
+        overflow-y: auto;
+    }
 }
 
 /* Toggle (vertically flip) sidebar collapse icon */
